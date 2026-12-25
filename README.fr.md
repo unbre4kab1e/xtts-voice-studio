@@ -49,6 +49,7 @@ passe au vert quand il est prêt.
 | Dictée | API Web Speech du navigateur (dans Chrome, l'audio de la dictée passe par les serveurs de Google) |
 | Obtenir le code | Exemples curl, PowerShell et Python pour l'API locale `/api/generate` |
 | Historique | Rendus conservés dans `data/outputs`, que tu peux réouvrir dans le studio |
+| Langues de l'interface | Anglais et français, au choix en bas à gauche (`web/i18n.js`) |
 
 ## API
 

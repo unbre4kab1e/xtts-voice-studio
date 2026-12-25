@@ -39,7 +39,8 @@ kbd { font: 11px var(--mono); opacity: .7; margin-left: 6px; }
 .nav-item:hover { background: var(--surface); color: var(--text); }
 .nav-item.active { background: var(--surface-2); color: var(--text); }
 .ico { width: 16px; text-align: center; opacity: .8; }
-.nav-foot { margin-top: auto; }
+.nav-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.ui-lang { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--muted); font-size: 12.5px; }
 .status { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); padding: 8px; border-radius: 8px; background: var(--surface); }
 .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 .status.loading .dot { animation: pulse 1.2s infinite; }

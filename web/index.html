@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,12 +10,15 @@
 <aside class="nav">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Atelier&nbsp;Voix</div>
   <nav>
-    <button class="nav-item active" data-view="studio"><span class="ico">◐</span>Studio</button>
-    <button class="nav-item" data-view="voices"><span class="ico">◎</span>Voix</button>
-    <button class="nav-item" data-view="history"><span class="ico">↺</span>Historique</button>
+    <button class="nav-item active" data-view="studio"><span class="ico">◐</span><span data-i18n="nav.studio">Studio</span></button>
+    <button class="nav-item" data-view="voices"><span class="ico">◎</span><span data-i18n="nav.voices">Voices</span></button>
+    <button class="nav-item" data-view="history"><span class="ico">↺</span><span data-i18n="nav.history">History</span></button>
   </nav>
   <div class="nav-foot">
-    <div id="engineStatus" class="status loading"><span class="dot"></span><span class="txt">Chargement du modèle…</span></div>
+    <select id="uiLang" class="ui-lang" data-i18n-title="ui.language" aria-label="Interface language">
+      <option value="en">English</option><option value="fr">Français</option>
+    </select>
+    <div id="engineStatus" class="status loading"><span class="dot"></span><span class="txt" data-i18n="status.loading">Loading model…</span></div>
   </div>
 </aside>
 
@@ -23,109 +26,109 @@
   <!-- ======================= STUDIO ======================= -->
   <section id="view-studio" class="view active">
     <header class="topbar">
-      <input id="docTitle" class="doc-title" placeholder="Sans titre" maxlength="80">
+      <input id="docTitle" class="doc-title" data-i18n-ph="top.untitled" maxlength="80">
       <div class="topbar-actions">
-        <button class="icon-btn" id="btnCode" title="Obtenir le code">&lt;/&gt;</button>
-        <button class="icon-btn" id="btnNew" title="Nouveau dialogue">＋</button>
-        <button class="icon-btn" id="btnPanel" title="Afficher / masquer les réglages">☰</button>
+        <button class="icon-btn" id="btnCode" data-i18n-title="top.code">&lt;/&gt;</button>
+        <button class="icon-btn" id="btnNew" data-i18n-title="top.new">＋</button>
+        <button class="icon-btn" id="btnPanel" data-i18n-title="top.panel">☰</button>
       </div>
     </header>
 
     <div id="home" class="home">
-      <h1>Donne une voix à ton texte.</h1>
-      <p class="lede">XTTS-v2 tourne sur ta machine : rien ne quitte ton ordinateur.</p>
-      <div class="rail-head"><span>Modèles de dialogue</span>
+      <h1 data-i18n="home.h1">Give your text a voice.</h1>
+      <p class="lede" data-i18n="home.lede"></p>
+      <div class="rail-head"><span data-i18n="home.templates">Dialogue templates</span>
         <div><button class="rail-nav" data-rail="tplRail" data-dir="-1">‹</button><button class="rail-nav" data-rail="tplRail" data-dir="1">›</button></div></div>
       <div class="rail" id="tplRail"></div>
-      <div class="rail-head"><span>Explorer les voix</span>
+      <div class="rail-head"><span data-i18n="home.voices">Explore voices</span>
         <div><button class="rail-nav" data-rail="voiceRail" data-dir="-1">‹</button><button class="rail-nav" data-rail="voiceRail" data-dir="1">›</button></div></div>
       <div class="rail" id="voiceRail"></div>
     </div>
 
     <div id="editor" class="editor hidden">
       <div id="blocks" class="blocks"></div>
-      <button id="addBlock" class="add-block">＋ Ajouter un bloc</button>
+      <button id="addBlock" class="add-block" data-i18n="editor.addBlock">＋ Add block</button>
     </div>
 
     <footer class="runbar">
       <div id="player" class="player hidden">
-        <button id="playBtn" class="play-btn" title="Lecture / pause">▶</button>
+        <button id="playBtn" class="play-btn" data-i18n-title="player.play">▶</button>
         <div class="wave-wrap">
           <canvas id="wave" height="56"></canvas>
           <div id="lanes" class="lanes"></div>
         </div>
         <span id="timeLbl" class="time">0:00</span>
-        <a id="dlBtn" class="icon-btn" download title="Télécharger">⤓</a>
+        <a id="dlBtn" class="icon-btn" download data-i18n-title="common.download">⤓</a>
         <audio id="audio" preload="auto"></audio>
       </div>
       <div class="run-right">
-        <select id="lang" title="Langue de lecture"></select>
-        <button id="runBtn" class="run-btn" disabled>Générer <kbd>Ctrl ↵</kbd></button>
+        <select id="lang" data-i18n-title="run.lang"></select>
+        <button id="runBtn" class="run-btn" disabled></button>
       </div>
     </footer>
   </section>
 
-  <!-- ======================= VOIX ======================= -->
+  <!-- ======================= VOICES ======================= -->
   <section id="view-voices" class="view">
-    <header class="topbar"><h2>Voix</h2>
-      <div class="topbar-actions"><button class="btn primary" data-open-create>＋ Nouvelle voix</button></div></header>
+    <header class="topbar"><h2 data-i18n="voices.title">Voices</h2>
+      <div class="topbar-actions"><button class="btn primary" data-open-create data-i18n="voices.new">＋ New voice</button></div></header>
     <div class="page">
       <div class="filters" id="pageFilters"></div>
       <div id="voiceGrid" class="voice-grid"></div>
     </div>
   </section>
 
-  <!-- ======================= HISTORIQUE ======================= -->
+  <!-- ======================= HISTORY ======================= -->
   <section id="view-history" class="view">
-    <header class="topbar"><h2>Historique</h2></header>
+    <header class="topbar"><h2 data-i18n="history.title">History</h2></header>
     <div class="page"><div id="historyList" class="history"></div></div>
   </section>
 </main>
 
-<!-- ======================= RÉGLAGES ======================= -->
+<!-- ======================= SETTINGS ======================= -->
 <aside id="panel" class="panel">
-  <div class="panel-head"><span>Réglages</span>
-    <button class="text-btn" id="btnReset" title="Rétablir les réglages par défaut">Réinitialiser</button></div>
+  <div class="panel-head"><span data-i18n="panel.title">Settings</span>
+    <button class="text-btn" id="btnReset" data-i18n="panel.reset" data-i18n-title="panel.resetTitle">Reset</button></div>
   <div class="model-card">
     <div class="model-name">XTTS-v2</div>
     <div class="model-id" id="modelDevice">local</div>
-    <p>Synthèse multilingue (17 langues), voix studio, clonage à partir d'un court échantillon, dialogues à plusieurs intervenants.</p>
+    <p data-i18n="panel.modelDesc"></p>
   </div>
 
   <details class="sect" open>
-    <summary>Modèle</summary>
-    <label class="field">Température <output id="o-temperature"></output>
+    <summary data-i18n="panel.model">Model</summary>
+    <label class="field"><span data-i18n="set.temperature">Temperature</span> <output id="o-temperature"></output>
       <input type="range" id="s-temperature" min="0.05" max="1.5" step="0.05"></label>
-    <label class="field">Vitesse <output id="o-speed"></output>
+    <label class="field"><span data-i18n="set.speed">Speed</span> <output id="o-speed"></output>
       <input type="range" id="s-speed" min="0.5" max="2" step="0.05"></label>
     <details class="sub">
-      <summary>Avancé</summary>
-      <label class="field">Top P <output id="o-top_p"></output><input type="range" id="s-top_p" min="0.05" max="1" step="0.01"></label>
-      <label class="field">Top K <output id="o-top_k"></output><input type="range" id="s-top_k" min="1" max="200" step="1"></label>
-      <label class="field">Pénalité de répétition <output id="o-repetition_penalty"></output><input type="range" id="s-repetition_penalty" min="1" max="20" step="0.5"></label>
-      <label class="field">Pénalité de longueur <output id="o-length_penalty"></output><input type="range" id="s-length_penalty" min="-5" max="5" step="0.5"></label>
-      <label class="field">Silence entre blocs (s) <output id="o-block_gap"></output><input type="range" id="s-block_gap" min="0" max="3" step="0.05"></label>
-      <label class="field row">Format
+      <summary data-i18n="set.advanced">Advanced</summary>
+      <label class="field"><span data-i18n="set.top_p">Top P</span> <output id="o-top_p"></output><input type="range" id="s-top_p" min="0.05" max="1" step="0.01"></label>
+      <label class="field"><span data-i18n="set.top_k">Top K</span> <output id="o-top_k"></output><input type="range" id="s-top_k" min="1" max="200" step="1"></label>
+      <label class="field"><span data-i18n="set.repetition_penalty">Repetition penalty</span> <output id="o-repetition_penalty"></output><input type="range" id="s-repetition_penalty" min="1" max="20" step="0.5"></label>
+      <label class="field"><span data-i18n="set.length_penalty">Length penalty</span> <output id="o-length_penalty"></output><input type="range" id="s-length_penalty" min="-5" max="5" step="0.5"></label>
+      <label class="field"><span data-i18n="set.block_gap">Gap between blocks (s)</span> <output id="o-block_gap"></output><input type="range" id="s-block_gap" min="0" max="3" step="0.05"></label>
+      <label class="field row"><span data-i18n="set.format">Format</span>
         <select id="s-format"><option value="wav">WAV</option><option value="mp3">MP3</option></select></label>
     </details>
   </details>
 
-  <div class="sect-title">Intervenants <button class="text-btn" id="addSpeaker">＋ Ajouter</button></div>
+  <div class="sect-title"><span data-i18n="panel.speakers">Speakers</span> <button class="text-btn" id="addSpeaker" data-i18n="panel.add">＋ Add</button></div>
   <div id="speakerCards" class="speaker-cards"></div>
 </aside>
 
-<!-- ======================= TIROIR VOIX ======================= -->
-<div id="drawer" class="drawer hidden" role="dialog" aria-label="Choix de la voix">
-  <div class="drawer-head"><span id="drawerTitle">Voix de l'intervenant</span><button class="icon-btn" data-close-drawer>✕</button></div>
-  <div class="current-voice"><div><small>Voix actuelle</small><div id="curVoiceName">—</div></div>
-    <button class="icon-btn" id="curVoicePlay" title="Écouter">▶</button></div>
-  <div class="search-row"><input id="voiceSearch" type="search" placeholder="Rechercher une voix…">
-    <button class="text-btn" data-open-create>＋ Nouvelle voix</button></div>
+<!-- ======================= VOICE DRAWER ======================= -->
+<div id="drawer" class="drawer hidden" role="dialog">
+  <div class="drawer-head"><span id="drawerTitle"></span><button class="icon-btn" data-close-drawer>✕</button></div>
+  <div class="current-voice"><div><small data-i18n="drawer.current">Current voice</small><div id="curVoiceName">—</div></div>
+    <button class="icon-btn" id="curVoicePlay" data-i18n-title="common.listen">▶</button></div>
+  <div class="search-row"><input id="voiceSearch" type="search" data-i18n-ph="drawer.search">
+    <button class="text-btn" data-open-create data-i18n="voices.new">＋ New voice</button></div>
   <div class="filters" id="drawerFilters"></div>
   <div id="voiceList" class="voice-list"></div>
 </div>
 
-<!-- ======================= MODALES ======================= -->
+<!-- ======================= MODALS ======================= -->
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
     <div class="modal-head"><span id="modalTitle"></span><button class="icon-btn" data-close-modal>✕</button></div>
@@ -134,6 +137,7 @@
 </div>
 
 <div id="toast" class="toast hidden"></div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

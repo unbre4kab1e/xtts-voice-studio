@@ -22,6 +22,7 @@ all in your browser, with nothing leaving your machine.
 - **Voice library**: the 58 XTTS studio voices plus your own, with filters (language, gender, pitch, use case, type), favorites and previews.
 - **Styles and tags**: 8 delivery presets plus keyword hints (slow, fast, whisper, deep, high…); `<short pause>`, `<long pause>` and `<breath>` tags; optional sound effects for tags such as `<laugh>`.
 - **17 languages**: the ones XTTS-v2 supports, including English, French, Spanish, German, Arabic, Chinese and Japanese.
+- **English / French interface**, switchable live.
 - **Local REST API**, with copy-paste snippets (curl, PowerShell, Python) generated from the current editor.
 - **History**: every render is saved and can be reopened in the editor.
 - **One-click Windows installer**: detects your GPU and installs the matching PyTorch build, then sets up Python, the dependencies and the model.
@@ -69,7 +70,9 @@ XTTS-v2 is a great cloning model, but it has no text prompts for style. This is 
 | A voice from a description | The voice starts from an existing timbre, with pitch and pace adjusted. XTTS cannot create a timbre from text. |
 | Dictation (mic button) | It uses the browser's Web Speech API. In Chrome, that audio is sent to Google; everything else stays local. |
 
-The interface is currently in **French**. Translations are very welcome.
+The interface is available in **English** and **French** (switch at the bottom left). More translations are welcome: they all live in `web/i18n.js`.
+
+**Contributors without a GPU:** start the server with `ATELIER_UI_ONLY=1` to work on the interface without loading the model.
 
 ## API
 

@@ -12,12 +12,13 @@ import time
 import uuid
 import zlib
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 import torch
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -60,11 +61,26 @@ engine = Engine(SFX)
 
 @asynccontextmanager
 async def lifespan(_app):
-    threading.Thread(target=engine.load, daemon=True).start()
+    if os.environ.get("ATELIER_UI_ONLY") == "1":
+        engine.error = "UI-only mode (ATELIER_UI_ONLY=1): model not loaded"
+    else:
+        threading.Thread(target=engine.load, daemon=True).start()
     yield
 
 
 app = FastAPI(title="Atelier Voix", lifespan=lifespan)
+UI_LANG: ContextVar[str] = ContextVar("ui_lang", default="en")
+
+
+@app.middleware("http")
+async def _ui_lang(request: Request, call_next):
+    UI_LANG.set("fr" if request.headers.get("x-ui-lang", "").lower().startswith("fr") else "en")
+    return await call_next(request)
+
+
+def L(fr: str, en: str) -> str:
+    """Message dans la langue de l'interface."""
+    return fr if UI_LANG.get() == "fr" else en
 _meta_lock = threading.Lock()
 _latent_cache: dict[str, object] = {}
 
@@ -85,15 +101,15 @@ def write_json(path: Path, data) -> None:
 
 def require_ready():
     if not engine.ready:
-        raise HTTPException(503, engine.error or "Le modèle XTTS est en cours de chargement.")
+        raise HTTPException(503, engine.error or L("Le modèle XTTS est en cours de chargement.", "The XTTS model is still loading."))
 
 
 def custom_dir(vid: str) -> Path:
     if not ID_RE.match(vid):
-        raise HTTPException(404, "Voix inconnue")
+        raise HTTPException(404, L("Voix inconnue", "Unknown voice"))
     d = VOICES / vid
     if not (d / "meta.json").is_file():
-        raise HTTPException(404, "Voix inconnue")
+        raise HTTPException(404, L("Voix inconnue", "Unknown voice"))
     return d
 
 
@@ -118,6 +134,8 @@ def list_voices() -> list[dict]:
         voices.append({
             "id": f"p:{key}", "kind": "persona", "base": p["base"],
             **{f: m.get(f, p.get(f, "")) for f in PERSONA_FIELDS},
+            "name_en": m.get("name", p.get("name_en") or p["name"]),
+            "description_en": m.get("description", p.get("description_en") or p.get("description", "")),
             "style": p.get("style") or None, "style_text": p.get("style_text", ""),
             "language": m.get("language", "multi"), "favorite": bool(m.get("favorite")),
         })
@@ -144,12 +162,12 @@ def resolve_voice(vid: str):
     if vid.startswith("b:"):
         name = vid[2:]
         if name not in engine.builtin_speakers():
-            raise HTTPException(404, f"Voix studio inconnue : {name}")
+            raise HTTPException(404, L(f"Voix studio inconnue : {name}", f"Unknown studio voice: {name}"))
         return engine.builtin_voice(name), 0.0, 1.0
     if vid.startswith("p:"):
         p = PERSONAS.get(vid[2:])
         if not p:
-            raise HTTPException(404, f"Personnage inconnu : {vid[2:]}")
+            raise HTTPException(404, L(f"Personnage inconnu : {vid[2:]}", f"Unknown character: {vid[2:]}"))
         base, bp, bs = resolve_voice(p["base"])
         return base, bp + float(p.get("pitch_shift", 0)), bs * float(p.get("speed", 1.0))
     if vid.startswith("c:"):
@@ -163,7 +181,7 @@ def resolve_voice(vid: str):
             from engine import Voice
             _latent_cache[vid] = Voice(lat["gpt_cond_latent"], lat["speaker_embedding"])
         return _latent_cache[vid], 0.0, 1.0
-    raise HTTPException(404, "Voix inconnue")
+    raise HTTPException(404, L("Voix inconnue", "Unknown voice"))
 
 
 def persona_style(vid: str, style: str | None, style_text: str | None) -> tuple[str | None, str | None]:
@@ -258,7 +276,7 @@ def patch_voice(vid: str, patch: MetaPatch):
     with _meta_lock:
         if vid.startswith("b:") or vid.startswith("p:"):
             if vid.startswith("p:") and vid[2:] not in PERSONAS:
-                raise HTTPException(404, "Personnage inconnu")
+                raise HTTPException(404, L("Personnage inconnu", "Unknown character"))
             meta = read_json(BUILTIN_META, {})
             meta.setdefault(vid[2:] if vid.startswith("b:") else vid, {}).update(changes)
             write_json(BUILTIN_META, meta)
@@ -273,7 +291,7 @@ def patch_voice(vid: str, patch: MetaPatch):
 @app.delete("/api/voices/{vid:path}")
 def delete_voice(vid: str):
     if not vid.startswith("c:"):
-        raise HTTPException(400, "Les voix studio ne peuvent pas être supprimées.")
+        raise HTTPException(400, L("Les voix studio et les personnages ne peuvent pas être supprimés.", "Studio voices and characters cannot be deleted."))
     d = custom_dir(vid[2:])
     shutil.rmtree(d)
     _latent_cache.pop(vid, None)
@@ -290,7 +308,7 @@ async def clone_voice(
 ):
     require_ready()
     if not consent:
-        raise HTTPException(400, "Confirme que tu as le droit d'utiliser cette voix.")
+        raise HTTPException(400, L("Confirme que tu as le droit d'utiliser cette voix.", "Please confirm you have the right to use this voice."))
     vid = uuid.uuid4().hex
     d = VOICES / vid
     d.mkdir()
@@ -300,7 +318,7 @@ async def clone_voice(
             for i, f in enumerate(files[:5]):
                 raw = await f.read()
                 if len(raw) > 30 * 1024 * 1024:
-                    raise HTTPException(413, "Échantillon trop lourd (30 Mo max).")
+                    raise HTTPException(413, L("Échantillon trop lourd (30 Mo max).", "Sample too large (30 MB max)."))
                 src = Path(tmp) / f"in{i}{Path(f.filename or 'a.webm').suffix or '.webm'}"
                 src.write_bytes(raw)
                 dst = d / f"sample{i}.wav"
@@ -319,7 +337,7 @@ async def clone_voice(
         raise
     except Exception as exc:
         shutil.rmtree(d, ignore_errors=True)
-        raise HTTPException(400, f"Échantillon illisible : {exc}")
+        raise HTTPException(400, L(f"Échantillon illisible : {exc}", f"Unreadable sample: {exc}"))
 
 
 def to_wav(src: Path, dst: Path) -> None:
@@ -331,7 +349,7 @@ def to_wav(src: Path, dst: Path) -> None:
     except Exception:
         pass
     if not shutil.which("ffmpeg"):
-        raise HTTPException(400, "Format non lu sans ffmpeg : envoie un WAV, FLAC ou OGG.")
+        raise HTTPException(400, L("Format non lu sans ffmpeg : envoie un WAV, FLAC ou OGG.", "Format not readable without ffmpeg: send WAV, FLAC or OGG."))
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-ac", "1", "-ar", "22050", str(dst)],
                    check=True)
 
@@ -361,8 +379,11 @@ def preview(vid: str, lang: str = "fr"):
         sig = zlib.crc32(json.dumps(PERSONAS.get(vid[2:], {}), sort_keys=True).encode())
         path = PREVIEWS / f"{key}_{lang}_{sig:08x}.wav"
     text = PREVIEW_TEXT.get(lang, PREVIEW_TEXT["en"])
-    if vid.startswith("p:") and lang == "fr" and PERSONAS.get(vid[2:], {}).get("sample"):
-        text = PERSONAS[vid[2:]]["sample"]
+    persona = PERSONAS.get(vid[2:], {}) if vid.startswith("p:") else {}
+    if lang == "fr" and persona.get("sample"):
+        text = persona["sample"]
+    elif lang == "en" and persona.get("sample_en"):
+        text = persona["sample_en"]
     if not path.is_file():
         voice, p, s = resolve_voice(vid)
         style = engine.resolve_style(*persona_style(vid, None, None))
@@ -375,10 +396,10 @@ def preview(vid: str, lang: str = "fr"):
 def generate(req: GenerateRequest):
     require_ready()
     if req.language not in engine.languages:
-        raise HTTPException(400, f"Langue non prise en charge : {req.language}")
+        raise HTTPException(400, L(f"Langue non prise en charge : {req.language}", f"Unsupported language: {req.language}"))
     blocks = [b for b in req.blocks if b.text.strip()]
     if not blocks:
-        raise HTTPException(400, "Aucun texte à lire.")
+        raise HTTPException(400, L("Aucun texte à lire.", "No text to read."))
     t0 = time.time()
     settings = req.settings.model_dump()
     gap = np.zeros(int(engine.sample_rate * req.settings.block_gap), dtype=np.float32)
@@ -386,7 +407,7 @@ def generate(req: GenerateRequest):
     for i, b in enumerate(blocks):
         vid = req.speakers.get(b.speaker)
         if not vid:
-            raise HTTPException(400, f"Aucune voix choisie pour l'intervenant {b.speaker}.")
+            raise HTTPException(400, L(f"Aucune voix choisie pour l'intervenant {b.speaker}.", f"No voice selected for speaker {b.speaker}."))
         voice, p, s = resolve_voice(vid)
         style = engine.resolve_style(*persona_style(vid, b.style, b.style_text))
         audio = engine.synth_block(b.text, voice, req.language, settings, style, voice_pitch=p, voice_speed=s)
@@ -421,7 +442,7 @@ def history():
 @app.delete("/api/history/{gid}")
 def delete_history(gid: str):
     if not ID_RE.match(gid):
-        raise HTTPException(404, "Inconnu")
+        raise HTTPException(404, L("Inconnu", "Not found"))
     with _meta_lock:
         hist = read_json(HISTORY, [])
         keep = [h for h in hist if h["id"] != gid]
