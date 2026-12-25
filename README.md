@@ -42,7 +42,7 @@ Requirements: about 10 GB of free disk space and 8 GB of RAM. An NVIDIA GPU is s
 > Linux and macOS have not been tested yet. Feedback and pull requests are welcome.
 
 ```bash
-git clone <this-repo-url> atelier-voix && cd atelier-voix
+git clone https://github.com/unbre4kab1e/xtts-voice-studio.git && cd xtts-voice-studio
 python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 # PyTorch: NVIDIA GPU (CUDA 11.8) …
