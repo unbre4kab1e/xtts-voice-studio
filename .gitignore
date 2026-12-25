@@ -1,0 +1,13 @@
+# environnement et modèle (installés par installer.cmd)
+.venv/
+models/
+config.local.cmd
+
+# données personnelles : voix clonées, historique, rendus
+data/
+
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+# Versions testées ensemble (Windows, Python 3.12, RTX 3050).
+# torch / torchaudio sont installés d'abord par install.ps1 (build CUDA 11.8 ou CPU).
+torch==2.7.0
+torchaudio==2.7.0
+coqui-tts==0.28.0
+transformers==5.23.0
+huggingface-hub==1.33.0
+fastapi==0.130.0
+uvicorn==0.41.0
+python-multipart==0.0.9
+pydantic==2.12.5
+soundfile==0.13.1
+numpy==2.4.4
